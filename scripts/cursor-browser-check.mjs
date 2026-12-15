@@ -17,6 +17,8 @@ try {
   await page.goto(`http://127.0.0.1:${address.port}/`, { waitUntil: "load" });
   const cursor = page.locator("#virtual-cursor");
   assert.equal(await cursor.getAttribute("aria-label"), "Draggable virtual cursor. Drag to move; use arrow keys for fine movement.");
+  // Keep the initial app window out of the way so pointer interaction targets the desktop cursor.
+  await page.locator(".task-item").filter({ hasText: "File Explorer" }).click();
   const initial = await cursor.boundingBox();
   assert.ok(initial, "cursor should render");
 
