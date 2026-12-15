@@ -16,6 +16,8 @@ jobs:
           node-version: 20
       - name: Validate embedded application
         run: node scripts/check.mjs
+      - name: Check JavaScript tooling syntax
+        run: node --check scripts/check.mjs && node --check scripts/cursor-browser-check.mjs
       - name: Install browser test dependency
         run: npm install --no-audit --no-fund
       - name: Install Chromium for browser acceptance
