@@ -97,7 +97,7 @@ try {
   await run("pwd");
   await run("whoami");
   assert.ok((await output.textContent()).includes("Unknown command: whoami"));
-  assert.ok((await output.textContent()).includes("help clear pwd ls cd mkdir touch echo date rm"));
+  assert.ok((await output.textContent()).includes("help clear pwd ls cd mkdir touch cat echo date rm"));
   await run("mkdir ../../escape");
   await run("ls");
   assert.ok((await output.textContent()).includes("escape"), "path traversal must normalize inside the virtual root");
@@ -109,7 +109,7 @@ try {
   assert.equal(removeDialog.type(), "confirm", "rm must require confirmation");
   await removeDialog.accept();
   await run("ls");
-  assert.ok(!(await output.textContent()).includes("remove-me.txt"), "confirmed rm should remove only the virtual file");
+  assert.equal(await page.evaluate(() => Object.prototype.hasOwnProperty.call(JSON.parse(localStorage.getItem("virtual-pc-fs-v1")).files, "/remove-me.txt")), false, "confirmed rm should remove only the virtual file");
 
   // Calculator: operator precedence and division-by-zero handling.
   const calculator = await openApp("Calculator");
