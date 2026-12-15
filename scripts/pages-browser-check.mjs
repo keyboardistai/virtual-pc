@@ -50,6 +50,52 @@ try {
     return appWindow;
   };
 
+  // Window manager: stacking, maximize/restore, minimize/taskbar restore, close/reopen, and drag bounds.
+  let lifecycle = await openApp("Calculator");
+  const lifecycleTask = () => page.locator("#task-items .task-item").filter({ hasText: "Calculator" }).last();
+  const lifecycleBox = await lifecycle.boundingBox();
+  assert.ok(lifecycleBox, "calculator window should be visible");
+  await lifecycle.locator("[data-act=max]").click();
+  assert.ok(await lifecycle.evaluate(el => el.classList.contains("maximized")), "maximize control should maximize the window");
+  await lifecycle.locator("[data-act=max]").click();
+  assert.ok(!(await lifecycle.evaluate(el => el.classList.contains("maximized"))), "second maximize action should restore the prior window geometry");
+  await lifecycle.locator("[data-act=min]").click();
+  await lifecycle.waitFor({ state: "hidden" });
+  await lifecycleTask().click();
+  await lifecycle.waitFor({ state: "visible" });
+  const terminalForStack = await openApp("Terminal");
+  await lifecycle.click({ position: { x: 20, y: 20 } });
+  const calcZ = Number(await lifecycle.evaluate(el => getComputedStyle(el).zIndex));
+  const terminalZ = Number(await terminalForStack.evaluate(el => getComputedStyle(el).zIndex));
+  assert.ok(calcZ > terminalZ, "interacting with a window should bring it to the front");
+  await lifecycle.locator("[data-act=close]").click();
+  await lifecycle.waitFor({ state: "detached" });
+  lifecycle = await openApp("Calculator");
+  await lifecycle.waitFor({ state: "visible" });
+  const titlebar = lifecycle.locator(".titlebar");
+  const dragStart = await titlebar.boundingBox();
+  const desktopBounds = await page.locator("#desktop").boundingBox();
+  const taskbarBounds = await page.locator("#taskbar").boundingBox();
+  assert.ok(dragStart && desktopBounds && taskbarBounds);
+  await page.mouse.move(dragStart.x + dragStart.width / 2, dragStart.y + dragStart.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(desktopBounds.x + desktopBounds.width + 500, desktopBounds.y + desktopBounds.height + 500, { steps: 10 });
+  await page.mouse.up();
+  const draggedWindow = await lifecycle.boundingBox();
+  const draggedTitlebar = await titlebar.boundingBox();
+  assert.ok(draggedWindow && draggedTitlebar);
+  assert.ok(draggedWindow.x >= desktopBounds.x - 1, "dragged window must remain inside the desktop's left edge");
+  assert.ok(draggedWindow.x + draggedWindow.width <= desktopBounds.x + desktopBounds.width + 1, "dragged window must remain fully inside the desktop's right edge");
+  assert.ok(draggedTitlebar.y + draggedTitlebar.height <= taskbarBounds.y + 1, "window titlebar must remain above the taskbar");
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.waitForTimeout(50);
+  const mobileWindow = await lifecycle.boundingBox();
+  const mobileDesktop = await page.locator("#desktop").boundingBox();
+  assert.ok(mobileWindow && mobileDesktop);
+  assert.ok(mobileWindow.x >= mobileDesktop.x - 1 && mobileWindow.x + mobileWindow.width <= mobileDesktop.x + mobileDesktop.width + 1, "mobile window should remain within viewport width");
+  assert.ok(mobileWindow.y >= mobileDesktop.y - 1, "mobile window should remain within viewport top");
+  await page.setViewportSize({ width: 1280, height: 800 });
+
   // Explorer: create, rename, and delete a zero-byte file inside a new folder.
   let explorer = await openApp("File Explorer");
   page.once("dialog", async d => { assert.equal(d.type(), "prompt"); await d.accept("ReleaseQA"); });
