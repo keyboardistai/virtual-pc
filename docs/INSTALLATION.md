@@ -34,7 +34,7 @@ The repository contains a manually triggered deployment workflow at .github/work
 3. Save the setting.
 4. Open **Actions → Deploy Virtual PC to GitHub Pages** and select **Run workflow**.
 
-The landing page is the Command Center. The existing desktop is published at /desktop.html. The deployment artifact includes the UI and required documentation only; it does not publish native executable binaries. A custom domain has not been configured.
+The landing page is the Command Center at `https://keyboardistai.github.io/virtual-pc/`. The browser desktop is published at `https://keyboardistai.github.io/virtual-pc/desktop.html`. The deployment artifact includes the UI and required documentation only; it does not publish native executable binaries. A custom domain has not been configured.
 
 ## Option D: Embed in ChatGPT
 

@@ -14,7 +14,7 @@ After Pages is enabled, every push to `main` builds and validates a clean `_site
 
 ## Start here
 
-Open [Command Center](command-center.html) in a repository checkout, or [Virtual PC Desktop](index.html) directly. For local development, serve the repository with python -m http.server 8000 and visit http://localhost:8000/command-center.html.
+Published site: [Command Center](https://keyboardistai.github.io/virtual-pc/) · [Virtual PC Desktop](https://keyboardistai.github.io/virtual-pc/desktop.html). For local development, serve the repository with `python -m http.server 8000` and visit `http://localhost:8000/command-center.html`; open `http://localhost:8000/index.html` for the desktop source directly.
 
 ## Virtual PC Desktop
 
@@ -37,8 +37,9 @@ The browser version cannot boot Windows, execute native applications, access hos
 ## Checks and evidence
 
 - npm run check — static JavaScript and application contract checks.
-- npm run test:browser — Playwright cursor interaction acceptance.
-- npm run build:pages and npm run check:pages — reproducible static deployment build and output checks.
+- npm run test:browser — Playwright cursor, pointer-capture, bounds, and mobile-input acceptance against the source desktop.
+- npm run test:pages — end-to-end Chromium acceptance against the generated `_site/` artifact, including application workflows and persistence.
+- npm run build:pages and npm run check:pages — reproducible static deployment build and route/documentation assertions.
 - Windows Actions workflow — native Release x64 compilation and executable artifact verification.
 
 A successful native CI build proves compilation and artifact production only. It does not establish interactive runtime acceptance, sign-in, WebView2 installation on a particular machine, or end-to-end native/browser integration.
