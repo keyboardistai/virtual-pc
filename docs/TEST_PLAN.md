@@ -1,30 +1,25 @@
 # Test plan
 
-## Smoke tests
+## Browser application
+1. Load index.html without console syntax errors.
+2. Open each app and exercise window lifecycle.
+3. Create, rename, delete and open virtual files/folders.
+4. Save Notepad changes and reload to verify browser-local persistence.
+5. Verify terminal allowlist and rejection of unknown commands.
+6. Verify calculator arithmetic and malformed-expression rejection.
+7. Verify HTML Studio preview remains sandboxed.
+8. Export, reset and import a workspace backup.
+9. Test narrow viewport and keyboard focus.
 
-1. Load index.html with no console syntax errors.
-2. Confirm desktop icons, launcher, taskbar and clock render.
-3. Open each app; open an already-running app and verify its window is restored.
-4. Drag a window; minimize, restore, maximize and close it.
-5. Explorer: create folder/file, navigate, rename, delete, open a text file.
-6. Notepad: edit/save, reload browser, verify persistence.
-7. Terminal: run help, pwd, ls, mkdir, touch, cat, echo and date; verify unknown commands are rejected.
-8. Verify terminal cannot execute arbitrary OS commands.
-9. Calculator: evaluate 2+3*4 and (12+3)*4; reject malformed expressions and division by zero.
-10. HTML Studio: preview a basic heading and script in sandbox; verify preview cannot access parent DOM.
-11. Settings: export, reset, import and verify file content.
-12. Import malformed JSON and confirm a visible error with no app crash.
-13. Test narrow viewport and keyboard focus outlines.
+## Native ChatGPT.cpp
+1. Run portable structural validation.
+2. Run the Windows x64 MSBuild workflow and confirm the executable artifact exists.
+3. Launch on Windows with WebView2 Evergreen Runtime installed.
+4. Verify initial ChatGPT page load and login through the official site.
+5. Verify browser profile persists across application restarts.
+6. Verify back, forward, reload, address navigation and URL scheme rejection.
+7. Verify New Chat, Explore GPTs, Library and Settings navigate to official website routes.
+8. Verify runtime-missing, offline and navigation-failure handling.
+9. Confirm closing the app releases WebView2 event handlers and controller.
 
-## Regression/security checks
-
-- Filenames containing HTML characters render as text, not markup.
-- File path traversal such as ../../outside remains inside virtual root after normalization.
-- Terminal rm requires confirmation and affects only virtual files.
-- Calculator never invokes eval or Function.
-- Preview iframe lacks allow-same-origin and allow-top-navigation.
-- No requests are made to external services by the baseline frontend.
-
-## Automation backlog
-
-Add Playwright tests for core app flows, axe accessibility checks, and a CI job that runs HTML/JS static validation. Current repository baseline does not claim those browser tests have passed.
+Do not report native build or runtime tests as passed until the corresponding Windows execution evidence exists.
