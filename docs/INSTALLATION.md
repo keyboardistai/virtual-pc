@@ -27,12 +27,12 @@ Node alternative (if already installed): npx serve .
 
 ## Option C: GitHub Pages
 
-The repository contains a deployment workflow at .github/workflows/deploy-pages.yml. The first deployment requires a one-time administrative setting:
+The repository contains a manually triggered deployment workflow at .github/workflows/deploy-pages.yml. The first deployment requires a one-time administrative setting:
 
 1. Open the repository's **Settings → Pages**.
 2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
 3. Save the setting.
-4. Open **Actions → Deploy Virtual PC to GitHub Pages** and run the workflow, or push a subsequent commit to main.
+4. Open **Actions → Deploy Virtual PC to GitHub Pages** and select **Run workflow**.
 
 The landing page is the Command Center. The existing desktop is published at /desktop.html. The deployment artifact includes the UI and required documentation only; it does not publish native executable binaries. A custom domain has not been configured.
 
