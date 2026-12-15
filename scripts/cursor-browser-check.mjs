@@ -27,6 +27,24 @@ try {
   const dragged = await cursor.boundingBox();
   assert.ok(dragged && (Math.abs(dragged.x - initial.x) > 20 || Math.abs(dragged.y - initial.y) > 20), "pointer drag should move cursor");
 
+  await page.evaluate(() => {
+    const element = document.querySelector("#virtual-cursor");
+    element.addEventListener("pointerdown", event => { window.__cursorPointerId = event.pointerId; }, { once: true });
+  });
+  const beforeLostCapture = await cursor.boundingBox();
+  await page.mouse.move(beforeLostCapture.x + 20, beforeLostCapture.y + 20);
+  await page.mouse.down();
+  const pointerId = await page.evaluate(() => window.__cursorPointerId);
+  await page.evaluate(id => {
+    document.querySelector("#virtual-cursor").dispatchEvent(
+      new PointerEvent("lostpointercapture", { pointerId: id, bubbles: true }),
+    );
+  }, pointerId);
+  await page.mouse.move(beforeLostCapture.x + 90, beforeLostCapture.y + 90);
+  const afterLostCapture = await cursor.boundingBox();
+  await page.mouse.up();
+  assert.ok(Math.abs(afterLostCapture.x - beforeLostCapture.x) < 1 && Math.abs(afterLostCapture.y - beforeLostCapture.y) < 1, "lost pointer capture should stop the active drag");
+
   await cursor.focus();
   const beforeKeys = await cursor.boundingBox();
   await page.keyboard.press("ArrowRight");
