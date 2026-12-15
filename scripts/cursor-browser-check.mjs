@@ -99,6 +99,10 @@ try {
 
   // Regression: an existing zero-byte file must remain renameable.
   const explorerWindow = page.locator(".window").filter({ hasText: "File Explorer" });
+  // The cursor test minimized Explorer and resized the viewport; restore it before exercising file operations.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.locator(".task-item").filter({ hasText: "File Explorer" }).click();
+  await explorerWindow.waitFor({ state: "visible" });
   page.once("dialog", async dialog => {
     assert.equal(dialog.type(), "prompt");
     await dialog.accept("Empty.txt");
