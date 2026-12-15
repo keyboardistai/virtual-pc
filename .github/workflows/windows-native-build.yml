@@ -1,0 +1,45 @@
+name: Native ChatGPT.cpp Windows x64 build
+
+on:
+  push:
+    branches: [ main, feature/native-chatgpt-webview2 ]
+    paths:
+      - 'native/chatgpt-cpp/**'
+      - '.github/workflows/windows-native-build.yml'
+  pull_request:
+    paths:
+      - 'native/chatgpt-cpp/**'
+      - '.github/workflows/windows-native-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    defaults:
+      run:
+        working-directory: native/chatgpt-cpp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Portable project checks
+        run: python tests/validate_project.py
+      - uses: microsoft/setup-msbuild@v2
+      - name: Restore and compile Release x64
+        shell: pwsh
+        run: msbuild .\ChatGPTcpp.sln /restore /m /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
+      - name: Verify executable
+        shell: pwsh
+        run: |
+          $exe = Join-Path $PWD 'bin\x64\Release\ChatGPT.cpp.exe'
+          if (-not (Test-Path $exe)) { throw "Expected executable missing: $exe" }
+          Get-Item $exe | Format-List FullName, Length, LastWriteTime
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChatGPT.cpp-windows-x64
+          path: native/chatgpt-cpp/bin/x64/Release/ChatGPT.cpp.exe
+          if-no-files-found: error
