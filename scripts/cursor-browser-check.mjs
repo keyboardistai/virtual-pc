@@ -76,7 +76,33 @@ try {
   assert.ok(mobileCursor.x + mobileCursor.width <= mobileDesktop.width + 1, "cursor should remain visible at mobile width");
   assert.ok(mobileCursor.y + mobileCursor.height <= mobileDesktop.height - 48 + 1, "cursor should remain above mobile taskbar");
 
-  console.log("PASS: cursor pointer drag, keyboard nudging, desktop/taskbar clamping, mobile viewport, and accessible name");
+  const beforeResizeDrag = await cursor.boundingBox();
+  await page.mouse.move(beforeResizeDrag.x + 20, beforeResizeDrag.y + 20);
+  await page.mouse.down();
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.waitForTimeout(50);
+  const afterResizeClamp = await cursor.boundingBox();
+  await page.mouse.move(afterResizeClamp.x + 35, afterResizeClamp.y + 35);
+  const afterResizePointerMove = await cursor.boundingBox();
+  await page.mouse.up();
+  assert.ok(Math.abs(afterResizePointerMove.x - afterResizeClamp.x) < 1 && Math.abs(afterResizePointerMove.y - afterResizeClamp.y) < 1, "resize should cancel and rebase an active drag");
+
+  const notepadIcon = page.locator(".desktop-icon").filter({ hasText: "Notepad" });
+  await notepadIcon.dblclick();
+  const note = page.locator("textarea[aria-label='Document contents']");
+  await note.click();
+  await note.fill("mobile input remains interactive");
+  assert.equal(await note.inputValue(), "mobile input remains interactive", "cursor must not intercept app input");
+
+  const hint = cursor.locator(".cursor-tip");
+  await page.evaluate(() => {
+    const element = document.querySelector("#virtual-cursor");
+    element.style.left = (document.querySelector("#desktop").clientWidth - 58) + "px";
+    element.dispatchEvent(new PointerEvent("pointermove", { pointerId: 777, clientX: 0, clientY: 0 }));
+  });
+  assert.ok(await hint.evaluate(el => getComputedStyle(el).left === "auto" && getComputedStyle(el).right !== "auto"), "drag hint should flip inward near the right edge");
+
+  console.log("PASS: drag, lost-capture cleanup, keyboard, exact bounds, resize cancellation, mobile app input, hint placement, and accessibility");
 } finally {
   await browser.close();
   await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
