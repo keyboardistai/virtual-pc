@@ -4,17 +4,22 @@
 virtual-pc/
 ├── index.html
 ├── README.md
-├── project.json
+├── package.json
 ├── architecture/
-│   ├── ARCHITECTURE.md
-│   ├── AUDIT.md
-│   ├── DECISIONS.md
-│   └── FILE_STRUCTURE.md
-└── docs/
-    ├── INSTALLATION.md
-    ├── USER_GUIDE.md
-    ├── SECURITY.md
-    └── TEST_PLAN.md
+├── docs/
+├── scripts/
+├── .github/workflows/
+│   ├── validate.yml
+│   └── windows-native-build.yml
+└── native/
+    └── chatgpt-cpp/
+        ├── ChatGPTcpp.sln
+        ├── ChatGPTcpp.vcxproj
+        ├── src/main.cpp
+        ├── resources/app.manifest
+        ├── tests/validate_project.py
+        ├── build.ps1
+        └── README.md
 ```
 
-The current runtime is intentionally dependency-free. Documentation is kept separate from the embedded frontend to keep the deployable page small.
+The browser frontend remains dependency-free and self-contained. The native Windows target is an independent optional project with its own toolchain and runtime.
