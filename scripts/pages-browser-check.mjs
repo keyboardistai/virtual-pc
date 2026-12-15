@@ -38,8 +38,11 @@ try {
   assert.equal(await initialExplorer.locator(".file-entry").filter({ hasText: "Projects" }).count(), 1, "seed Projects folder must be visible");
 
   const openApp = async name => {
-    await page.locator(".desktop-icon").filter({ hasText: name }).dblclick();
-    return page.locator(".window").filter({ hasText: name }).last();
+    await page.locator("#start").click();
+    await page.locator("#launcher button").filter({ hasText: name }).click();
+    const appWindow = page.locator(".window").filter({ hasText: name }).last();
+    await appWindow.waitFor({ state: "visible" });
+    return appWindow;
   };
 
   // Explorer: create, rename, and delete a zero-byte file inside a new folder.
