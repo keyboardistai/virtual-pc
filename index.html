@@ -84,6 +84,7 @@ virtualCursor.addEventListener("pointermove",e=>{
 function endCursorDrag(e){if(cursorDrag&&cursorDrag.id===e.pointerId){cursorDrag=null;if(virtualCursor.hasPointerCapture(e.pointerId))virtualCursor.releasePointerCapture(e.pointerId)}}
 virtualCursor.addEventListener("pointerup",endCursorDrag);
 virtualCursor.addEventListener("pointercancel",endCursorDrag);
+virtualCursor.addEventListener("lostpointercapture",endCursorDrag);
 virtualCursor.addEventListener("keydown",e=>{
  const step=e.shiftKey?20:5,r=virtualCursor.getBoundingClientRect(),d=desktop.getBoundingClientRect();
  const moves={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]};
