@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 const root = process.cwd();
@@ -31,7 +31,6 @@ const required = [
   "native/chatgpt-cpp/README.md",
 ];
 for (const file of required) {
-  const { existsSync } = await import("node:fs");
   if (!existsSync(resolve(output, file))) throw new Error("Pages output missing required file: " + file);
 }
 console.log("GitHub Pages site built at _site/ with Command Center as the landing page.");
