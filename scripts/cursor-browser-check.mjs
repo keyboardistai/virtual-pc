@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const server = createServer((_req, res) => {
+  res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+  res.end(html);
+});
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const address = server.address();
+const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
+
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await page.goto(`http://127.0.0.1:${address.port}/`, { waitUntil: "load" });
+  const cursor = page.locator("#virtual-cursor");
+  assert.equal(await cursor.getAttribute("aria-label"), "Draggable virtual cursor. Drag to move; use arrow keys for fine movement.");
+  const initial = await cursor.boundingBox();
+  assert.ok(initial, "cursor should render");
+
+  await page.mouse.move(initial.x + initial.width / 2, initial.y + initial.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(initial.x + 130, initial.y + 95, { steps: 6 });
+  await page.mouse.up();
+  const dragged = await cursor.boundingBox();
+  assert.ok(dragged && (Math.abs(dragged.x - initial.x) > 20 || Math.abs(dragged.y - initial.y) > 20), "pointer drag should move cursor");
+
+  await cursor.focus();
+  const beforeKeys = await cursor.boundingBox();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Shift+ArrowDown");
+  const afterKeys = await cursor.boundingBox();
+  assert.ok(afterKeys.x >= beforeKeys.x + 4, "ArrowRight should nudge cursor");
+  assert.ok(afterKeys.y >= beforeKeys.y + 19, "Shift+ArrowDown should use the larger nudge");
+
+  const desktop = await page.locator("#desktop").boundingBox();
+  assert.ok(desktop);
+  await page.mouse.move(afterKeys.x + 20, afterKeys.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(desktop.x + desktop.width + 500, desktop.y + desktop.height + 500, { steps: 8 });
+  await page.mouse.up();
+  const bounded = await cursor.boundingBox();
+  assert.ok(bounded.x >= desktop.x, "cursor must not cross left edge");
+  assert.ok(bounded.y >= desktop.y, "cursor must not cross top edge");
+  assert.ok(bounded.x + bounded.width <= desktop.x + desktop.width + 1, "cursor must remain within right edge");
+  assert.ok(bounded.y + bounded.height <= desktop.y + desktop.height - 48 + 1, "cursor must remain above taskbar");
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.waitForTimeout(50);
+  const mobileDesktop = await page.locator("#desktop").boundingBox();
+  const mobileCursor = await cursor.boundingBox();
+  assert.ok(mobileDesktop && mobileCursor);
+  assert.ok(mobileCursor.x + mobileCursor.width <= mobileDesktop.width + 1, "cursor should remain visible at mobile width");
+  assert.ok(mobileCursor.y + mobileCursor.height <= mobileDesktop.height - 48 + 1, "cursor should remain above mobile taskbar");
+
+  console.log("PASS: cursor pointer drag, keyboard nudging, desktop/taskbar clamping, mobile viewport, and accessible name");
+} finally {
+  await browser.close();
+  await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+}
