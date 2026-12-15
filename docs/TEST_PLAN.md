@@ -49,6 +49,6 @@ On a Windows 10/11 x64 machine with WebView2 Evergreen Runtime:
 
 ## Known coverage gaps
 
-- Window-manager lifecycle, HTML-escaping adversarial cases, rm confirmation semantics, and cross-engine behavior still need additional automated coverage or manual acceptance.
+- Window-manager lifecycle and non-Chromium browser-engine behavior still need additional automated coverage or manual acceptance.
 - Physical touch hardware and non-Chromium browser engines have not been manually validated.
 - Native interactive runtime acceptance requires a real Windows desktop session and is not claimed by CI compile success.
