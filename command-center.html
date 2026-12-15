@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Virtual PC command center for the browser desktop and native ChatGPT.cpp companion.">
+<title>Virtual PC — Command Center</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1422;--panel:#121f31;--panel2:#17283d;--line:#2a3c53;--text:#edf4fc;--muted:#a7b7ca;--accent:#8dc5ff;--ok:#7dd8aa;--warn:#f2c879}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#203b59 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,Segoe UI,sans-serif}a{color:var(--accent)}button{font:inherit;color:inherit;border:1px solid var(--line);background:#1b3048;border-radius:9px;padding:10px 14px;cursor:pointer}button:hover{background:#294663}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.shell{max-width:1120px;margin:auto;padding:34px 22px 52px}.top{display:flex;justify-content:space-between;gap:20px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:22px}.eyebrow{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}.top h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:7px 0}.sub{color:var(--muted);max-width:680px}.tag{border:1px solid var(--line);border-radius:99px;padding:7px 11px;color:var(--muted);white-space:nowrap;font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}.card{background:linear-gradient(145deg,#17283b,#101c2c);border:1px solid var(--line);border-radius:15px;padding:21px;min-width:0}.card h2{margin:0 0 6px;font-size:20px}.card p{color:var(--muted);margin:7px 0 16px}.status{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:6px 0 14px}.dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}.dot.ok{background:var(--ok)}.actions{display:flex;flex-wrap:wrap;gap:9px}.primary{background:#244a70;border-color:#4775a2}.section{margin-top:22px}.section h2{font-size:18px;margin:0 0 10px}.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.fact{padding:15px;border:1px solid var(--line);border-radius:12px;background:#101d2d}.fact strong{display:block;font-size:13px;margin-bottom:4px}.fact span{font-size:13px;color:var(--muted)}.steps{margin:10px 0 0;padding-left:20px;color:var(--muted)}.steps li{padding:4px 0}.notice{border-left:3px solid var(--warn);padding:10px 13px;background:#2b281e;border-radius:0 8px 8px 0;color:#e8d8b6;font-size:13px}.footer{margin-top:28px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:12px}code{color:#d7e8fb;background:#0a1421;padding:2px 5px;border-radius:4px}@media(max-width:700px){.grid,.facts{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.shell{padding:25px 15px 40px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top">
+<div><div class="eyebrow">Virtual PC / Operations</div><h1>Command Center</h1><div class="sub">A single entry point for the browser-based Virtual PC desktop and the separately installed Windows ChatGPT.cpp companion.</div></div>
+<div class="tag">Build track · 0.2</div>
+</header>
+<section class="grid" aria-label="Application launchers">
+<article class="card">
+<div class="eyebrow">01 / Browser</div><h2>Virtual PC Desktop</h2>
+<div class="status"><span class="dot ok" id="browser-dot"></span><span id="browser-status">Checking browser capabilities…</span></div>
+<p>Self-contained HTML desktop simulation with virtual files, apps, local workspace persistence, and a draggable keyboard/touch cursor.</p>
+<div class="actions"><button class="primary" id="launch-desktop">Open Virtual PC</button><a href="./index.html">View desktop source</a></div>
+</article>
+<article class="card">
+<div class="eyebrow">02 / Native Windows</div><h2>ChatGPT.cpp</h2>
+<div class="status"><span class="dot" id="native-dot"></span><span id="native-status">Native runtime cannot be detected by this page.</span></div>
+<p>Separate C++17 Win32 application hosting the official ChatGPT website through Microsoft Edge WebView2. It is not launched or controlled by browser JavaScript.</p>
+<div class="actions"><a href="./native/chatgpt-cpp/README.md">Build and install instructions</a><a href="https://github.com/keyboardistAI/virtual-pc/tree/main/native/chatgpt-cpp">Native source</a></div>
+</article>
+</section>
+<section class="section">
+<h2>Integration boundaries</h2>
+<div class="facts">
+<div class="fact"><strong>Independent runtimes</strong><span>Browser localStorage and the native WebView2 profile are separate stores.</span></div>
+<div class="fact"><strong>No false process status</strong><span>This page cannot inspect Windows processes, detect the native executable, or read native telemetry.</span></div>
+<div class="fact"><strong>Real application entry points</strong><span>Desktop opens in this browser. Native app must be built and started on Windows.</span></div>
+</div>
+</section>
+<section class="section">
+<h2>Native build path</h2>
+<div class="card">
+<p>On a Windows 10/11 x64 machine with Visual Studio 2022 Desktop development with C++, the Windows SDK, NuGet access, and WebView2 Evergreen Runtime:</p>
+<ol class="steps">
+<li>Clone or download the repository.</li>
+<li>Open <code>native/chatgpt-cpp/ChatGPTcpp.sln</code> in Visual Studio.</li>
+<li>Restore packages and select <code>Release</code> / <code>x64</code>.</li>
+<li>Build and run <code>ChatGPT.cpp.exe</code>.</li>
+</ol>
+<div class="notice">A successful CI compile proves that the executable was produced. It does not prove interactive sign-in, WebView2 runtime availability, or successful desktop operation on this machine.</div>
+</div>
+</section>
+<section class="section">
+<h2>Environment checks</h2>
+<div class="card" aria-live="polite">
+<div class="status"><span class="dot" id="storage-dot"></span><span id="storage-status">Checking local browser storage…</span></div>
+<div class="status"><span class="dot" id="pointer-dot"></span><span id="pointer-status">Checking pointer input support…</span></div>
+<div class="status"><span class="dot" id="viewport-dot"></span><span id="viewport-status">Viewport: pending</span></div>
+</div>
+</section>
+<footer class="footer">Virtual PC is a browser simulation, not an operating system or virtual machine. No remote execution, host-file access, native process control, or fabricated monitoring is provided by this command center.</footer>
+</main>
+<script>
+"use strict";
+const setStatus=(id,message,ok)=>{const label=document.getElementById(id+"-status");const dot=document.getElementById(id+"-dot");if(label)label.textContent=message;if(dot)dot.classList.toggle("ok",Boolean(ok));};
+document.getElementById("launch-desktop").addEventListener("click",()=>{window.location.href="./index.html";});
+setStatus("browser","Browser desktop page is available.",true);
+try{const key="virtual-pc-command-center-check";localStorage.setItem(key,"ok");const passed=localStorage.getItem(key)==="ok";localStorage.removeItem(key);setStatus("storage",passed?"Browser localStorage is writable.":"Browser localStorage read-back failed.",passed);}catch(error){setStatus("storage","Browser localStorage is blocked; desktop persistence may be unavailable.",false);}
+setStatus("pointer",("PointerEvent" in window)?"Pointer Events supported.":"Pointer Events unavailable; cursor input may be limited.",("PointerEvent" in window));
+const updateViewport=()=>setStatus("viewport", "Viewport: "+window.innerWidth+" × "+window.innerHeight+" CSS pixels.",true);
+updateViewport();window.addEventListener("resize",updateViewport,{passive:true});
+</script>
+</body>
+</html>
