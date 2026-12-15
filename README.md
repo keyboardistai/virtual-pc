@@ -8,9 +8,9 @@ A coordinated project with three separately testable deliverables:
 
 ## GitHub Pages
 
-The repository includes a manually triggered Actions-based Pages deployment. Before the first deployment, a repository administrator must enable GitHub Pages once: open **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions**, and save. The deployment workflow cannot perform this one-time administrative setup with the repository-scoped Actions token.
+The repository uses one curated GitHub Actions deployment pipeline. Before the first deployment, a repository administrator must enable GitHub Pages once: open **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions**, and save. The deployment workflow cannot perform this one-time administrative setup with the repository-scoped Actions token.
 
-After Pages is enabled, run **Actions → Deploy Virtual PC to GitHub Pages → Run workflow** to publish the Command Center as the landing page and the browser desktop at /desktop.html. The workflow creates a clean _site/ artifact. No custom domain is configured. Until the first successful deployment run, the public site URL is not considered live or verified.
+After Pages is enabled, every push to `main` builds and validates a clean `_site/` artifact, then deploys it to GitHub Pages. You can also run **Actions → Deploy Virtual PC to GitHub Pages → Run workflow** manually. The Command Center is published as the landing page and the browser desktop at /desktop.html. No custom domain is configured. A successful Actions deployment confirms publication, but the public site still requires a separate browser check for live rendering and runtime behavior.
 
 ## Start here
 
