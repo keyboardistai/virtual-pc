@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "check": "node scripts/check.mjs",
+    "build:pages": "node scripts/build-pages.mjs",
+    "check:pages": "node scripts/check-pages.mjs",
     "serve": "python -m http.server 8000",
     "test:browser": "node scripts/cursor-browser-check.mjs"
   },
