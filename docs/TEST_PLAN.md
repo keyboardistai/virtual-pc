@@ -3,8 +3,9 @@
 ## Automated CI checks
 
 - `node scripts/check.mjs`: embedded desktop and command-center JavaScript syntax plus key security/feature contracts.
-- `node scripts/cursor-browser-check.mjs`: Chromium pointer drag, lost-capture cleanup, keyboard movement, viewport/taskbar bounds, resize cancellation, mobile input, and accessibility label.
-- `node scripts/build-pages.mjs` and `node scripts/check-pages.mjs`: clean Pages artifact generation and required-file/link assertions.
+- `node scripts/cursor-browser-check.mjs`: Chromium pointer drag, lost-capture cleanup, keyboard movement, viewport/taskbar bounds, resize cancellation, mobile input, and accessibility label against source desktop.
+- `node scripts/pages-browser-check.mjs`: Chromium end-to-end checks against the generated `_site/` artifact: Command Center route, desktop launch, seeded Explorer folders, file create/rename/delete, Notepad persistence, Terminal allowlist, Calculator, sandboxed preview isolation, workspace export/import/reset, and uncaught page errors.
+- `node scripts/build-pages.mjs` and `node scripts/check-pages.mjs`: clean Pages artifact generation, required-file checks, published URL assertions, and README route consistency.
 - GitHub Actions lint validates workflow syntax and permissions.
 - Windows workflow restores and builds Release x64 and verifies the native executable artifact.
 
@@ -36,6 +37,8 @@ On a Windows 10/11 x64 machine with WebView2 Evergreen Runtime:
 
 ## Regression/security checks
 
+- Seeded Documents and Projects folders are visible from the virtual root, including after migration from older relative-path localStorage keys.
+- Relative paths in imported workspace JSON are normalized to the virtual root; malformed imports are rejected without replacing the current workspace.
 - Filenames containing HTML characters render as text, not markup.
 - File path traversal such as ../../outside remains inside virtual root after normalization.
 - Terminal rm requires confirmation and affects only virtual files.
@@ -46,6 +49,6 @@ On a Windows 10/11 x64 machine with WebView2 Evergreen Runtime:
 
 ## Known coverage gaps
 
-- Full desktop application workflows are still a manual acceptance suite; cursor interactions are automated.
+- Window-manager lifecycle, HTML-escaping adversarial cases, rm confirmation semantics, and cross-engine behavior still need additional automated coverage or manual acceptance.
 - Physical touch hardware and non-Chromium browser engines have not been manually validated.
 - Native interactive runtime acceptance requires a real Windows desktop session and is not claimed by CI compile success.
