@@ -40,10 +40,13 @@ try {
       new PointerEvent("lostpointercapture", { pointerId: id, bubbles: true }),
     );
   }, pointerId);
-  await page.mouse.move(beforeLostCapture.x + 90, beforeLostCapture.y + 90);
+  await page.mouse.move(beforeLostCapture.x + 20, beforeLostCapture.y + 20);
   const afterLostCapture = await cursor.boundingBox();
+  await page.mouse.move(beforeLostCapture.x + 70, beforeLostCapture.y + 70);
+  const afterPostLossMove = await cursor.boundingBox();
   await page.mouse.up();
   assert.ok(Math.abs(afterLostCapture.x - beforeLostCapture.x) < 1 && Math.abs(afterLostCapture.y - beforeLostCapture.y) < 1, "lost pointer capture should stop the active drag");
+  assert.ok(Math.abs(afterPostLossMove.x - afterLostCapture.x) < 1 && Math.abs(afterPostLossMove.y - afterLostCapture.y) < 1, "stale drag state must not move cursor after capture loss");
 
   await cursor.focus();
   const beforeKeys = await cursor.boundingBox();
@@ -57,13 +60,13 @@ try {
   assert.ok(desktop);
   await page.mouse.move(afterKeys.x + 20, afterKeys.y + 20);
   await page.mouse.down();
-  await page.mouse.move(desktop.x + desktop.width + 500, desktop.y + desktop.height + 500, { steps: 8 });
+  await page.mouse.move(desktop.x + desktop.width - 1, desktop.y + desktop.height - 49, { steps: 8 });
   await page.mouse.up();
   const bounded = await cursor.boundingBox();
   assert.ok(bounded.x >= desktop.x, "cursor must not cross left edge");
   assert.ok(bounded.y >= desktop.y, "cursor must not cross top edge");
-  assert.ok(bounded.x + bounded.width <= desktop.x + desktop.width + 1, "cursor must remain within right edge");
-  assert.ok(bounded.y + bounded.height <= desktop.y + desktop.height - 48 + 1, "cursor must remain above taskbar");
+  assert.ok(Math.abs((bounded.x + bounded.width) - (desktop.x + desktop.width)) <= 1, "drag must reach and clamp at right edge");
+  assert.ok(Math.abs((bounded.y + bounded.height) - (desktop.y + desktop.height - 48)) <= 1, "drag must reach and clamp above taskbar");
 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.waitForTimeout(50);
