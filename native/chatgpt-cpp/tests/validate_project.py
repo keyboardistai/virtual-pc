@@ -18,7 +18,8 @@ assert "CreateCoreWebView2Controller" in source
 assert "std::filesystem::create_directories" in source
 assert "remove_NavigationStarting" in source
 assert "Only HTTP and HTTPS addresses are supported." in source
-assert "LayoutControls(hwnd)" in source
+assert "void Layout(HWND h)" in source
+assert "Layout(h);" in source
 assert "Recent Chats" not in source
-print("PASS: project XML, manifest, WebView2 integration, persistence, navigation and cleanup markers")
+print("PASS: project XML, manifest, WebView2 integration, persistence, navigation, layout and cleanup markers")
 print("LIMIT: structural checks are not an MSVC build or Windows runtime test")
