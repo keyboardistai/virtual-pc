@@ -16,6 +16,8 @@ jobs:
           node-version: 20
       - name: Validate embedded application
         run: node scripts/check.mjs
+      - name: Install browser test dependency
+        run: npm install --no-audit --no-fund
       - name: Install Chromium for browser acceptance
         run: npx playwright install chromium
       - name: Run cursor browser acceptance
