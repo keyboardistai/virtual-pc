@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- Native C++ projects do not provide a managed TargetFramework. This fallback
+         gives NuGet's PackageReference asset resolver the native target moniker. -->
+    <_NuGetTargetFallbackMoniker>$(_NuGetTargetFallbackMoniker);native,Version=v0.0</_NuGetTargetFallbackMoniker>
+  </PropertyGroup>
+</Project>
