@@ -44,7 +44,4 @@
   <ItemGroup><Manifest Include="resources\app.manifest" /></ItemGroup>
   <ItemGroup><PackageReference Include="Microsoft.Web.WebView2" Version="$(WebView2PackageVersion)" /></ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
-  <ImportGroup Label="ExtensionTargets">
-    <Import Project="$(NuGetPackageRoot)microsoft.web.webview2\$(WebView2PackageVersion)\build\native\Microsoft.Web.WebView2.targets" Condition="Exists('$(NuGetPackageRoot)microsoft.web.webview2\$(WebView2PackageVersion)\build\native\Microsoft.Web.WebView2.targets')" />
-  </ImportGroup>
 </Project>
