@@ -60,10 +60,9 @@ try {
   const renamed = explorer.locator(".file-entry").filter({ hasText: "renamed-empty.txt" });
   await renamed.waitFor();
   page.off("dialog", answerRename);
-  const deleteAnswers = ["delete", true];
   const answerDelete = async d => {
-    if (d.type() === "prompt") await d.accept(deleteAnswers.shift());
-    else { assert.equal(d.type(), "confirm"); await d.accept(deleteAnswers.shift()); }
+    if (d.type() === "prompt") await d.accept("delete");
+    else { assert.equal(d.type(), "confirm"); await d.accept(); }
   };
   page.on("dialog", answerDelete);
   await renamed.click({ button: "right" });
