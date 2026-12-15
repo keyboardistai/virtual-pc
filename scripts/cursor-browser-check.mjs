@@ -67,6 +67,7 @@ try {
   assert.ok(bounded.y >= desktop.y, "cursor must not cross top edge");
   assert.ok(Math.abs((bounded.x + bounded.width) - (desktop.x + desktop.width)) <= 1, "drag must reach and clamp at right edge");
   assert.ok(Math.abs((bounded.y + bounded.height) - (desktop.y + desktop.height - 48)) <= 1, "drag must reach and clamp above taskbar");
+  assert.ok(await cursor.evaluate(el => el.classList.contains("tip-left")), "drag hint should flip inward near the right edge");
 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.waitForTimeout(50);
@@ -93,14 +94,6 @@ try {
   await note.click();
   await note.fill("mobile input remains interactive");
   assert.equal(await note.inputValue(), "mobile input remains interactive", "cursor must not intercept app input");
-
-  const hint = cursor.locator(".cursor-tip");
-  await page.evaluate(() => {
-    const element = document.querySelector("#virtual-cursor");
-    element.style.left = (document.querySelector("#desktop").clientWidth - 58) + "px";
-    element.dispatchEvent(new PointerEvent("pointermove", { pointerId: 777, clientX: 0, clientY: 0 }));
-  });
-  assert.ok(await hint.evaluate(el => getComputedStyle(el).left === "auto" && getComputedStyle(el).right !== "auto"), "drag hint should flip inward near the right edge");
 
   console.log("PASS: drag, lost-capture cleanup, keyboard, exact bounds, resize cancellation, mobile app input, hint placement, and accessibility");
 } finally {
