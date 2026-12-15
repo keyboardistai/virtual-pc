@@ -37,11 +37,11 @@ jobs:
       - uses: microsoft/setup-msbuild@v2
       - name: Restore and compile Release x64
         shell: pwsh
-        run: msbuild .\\ChatGPTcpp.sln /restore /m /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
+        run: msbuild .\ChatGPTcpp.sln /restore /m /p:Configuration=Release /p:Platform=x64 /verbosity:minimal
       - name: Verify executable
         shell: pwsh
         run: |
-          $exe = Join-Path $PWD 'bin\\x64\\Release\\ChatGPT.cpp.exe'
+          $exe = Join-Path $PWD 'bin\x64\Release\ChatGPT.cpp.exe'
           if (-not (Test-Path $exe)) { throw "Expected executable missing: $exe" }
           Get-Item $exe | Format-List FullName, Length, LastWriteTime
       - uses: actions/upload-artifact@v4
