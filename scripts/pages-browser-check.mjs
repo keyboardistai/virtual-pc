@@ -36,6 +36,11 @@ try {
   const initialExplorer = page.locator(".window").filter({ hasText: "File Explorer" }).last();
   assert.equal(await initialExplorer.locator(".file-entry").filter({ hasText: "Documents" }).count(), 1, "seed Documents folder must be visible");
   assert.equal(await initialExplorer.locator(".file-entry").filter({ hasText: "Projects" }).count(), 1, "seed Projects folder must be visible");
+  page.once("dialog", async d => { assert.equal(d.type(), "prompt"); await d.accept("<img src=x onerror=alert(1)>.txt"); });
+  await initialExplorer.locator("[data-new-file]").click();
+  const hostileName = initialExplorer.locator(".file-entry").filter({ hasText: "<img src=x onerror=alert(1)>.txt" });
+  assert.equal(await hostileName.count(), 1, "HTML-like filenames should remain visible as text");
+  assert.equal(await hostileName.locator("img").count(), 0, "HTML-like filenames must not create DOM elements");
 
   const openApp = async name => {
     await page.locator("#start").click();
@@ -92,7 +97,19 @@ try {
   await run("pwd");
   await run("whoami");
   assert.ok((await output.textContent()).includes("Unknown command: whoami"));
-  assert.ok((await output.textContent()).includes("help clear pwd ls cd mkdir touch cat echo date rm"));
+  assert.ok((await output.textContent()).includes("help clear pwd ls cd mkdir touch echo date rm"));
+  await run("mkdir ../../escape");
+  await run("ls");
+  assert.ok((await output.textContent()).includes("escape"), "path traversal must normalize inside the virtual root");
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("virtual-pc-fs-v1")).files["/escape/.virtual-folder"]), "", "traversal-like paths must not create keys outside the virtual root");
+  await run("touch remove-me.txt");
+  const removeConfirmation = page.waitForEvent("dialog");
+  await run("rm remove-me.txt");
+  const removeDialog = await removeConfirmation;
+  assert.equal(removeDialog.type(), "confirm", "rm must require confirmation");
+  await removeDialog.accept();
+  await run("ls");
+  assert.ok(!(await output.textContent()).includes("remove-me.txt"), "confirmed rm should remove only the virtual file");
 
   // Calculator: operator precedence and division-by-zero handling.
   const calculator = await openApp("Calculator");
@@ -117,12 +134,17 @@ try {
   const settings = await openApp("Settings");
   const downloadPromise = page.waitForEvent("download");
   await settings.locator("[data-export]").click();
-  assert.equal((await downloadPromise).suggestedFilename(), "virtual-pc-workspace.json");
+  const download = await downloadPromise;
+  assert.equal(download.suggestedFilename(), "virtual-pc-workspace.json");
+  const exportedPath = await download.path();
+  assert.ok(exportedPath);
+  assert.ok((await readFile(exportedPath, "utf8")).includes(noteText), "workspace export should contain saved file content");
 
   const malformedPromise = page.waitForEvent("filechooser");
   await settings.locator("[data-import]").click();
   await (await malformedPromise).setFiles({ name: "broken.json", mimeType: "application/json", buffer: Buffer.from("{bad json") });
   await page.locator("#notice").filter({ hasText: "Import failed" }).waitFor();
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("virtual-pc-fs-v1")).files["/Documents/Notes.txt"]), noteText, "malformed import must not replace the existing workspace");
 
   const validPromise = page.waitForEvent("filechooser");
   await settings.locator("[data-import]").click();
@@ -137,6 +159,21 @@ try {
   await settings.locator("[data-reset]").click();
   await page.locator("#notice").filter({ hasText: "Workspace reset" }).waitFor();
   assert.ok(await page.evaluate(() => JSON.parse(localStorage.getItem("virtual-pc-fs-v1")).files["/Documents/Welcome.txt"]?.startsWith("Welcome to Virtual PC.")), "reset should restore normalized seed files");
+
+  // Migrate an older persisted workspace whose keys did not start with a slash.
+  const legacyPage = await context.newPage();
+  await legacyPage.addInitScript(() => localStorage.setItem("virtual-pc-fs-v1", JSON.stringify({ version: 1, files: { "Documents/Legacy.txt": "legacy workspace content" } })));
+  await legacyPage.goto(base + "/desktop.html", { waitUntil: "load" });
+  const legacyExplorer = legacyPage.locator(".window").filter({ hasText: "File Explorer" }).last();
+  await legacyExplorer.locator(".file-entry").filter({ hasText: "Documents" }).waitFor();
+  await legacyExplorer.locator(".file-entry").filter({ hasText: "Documents" }).dblclick();
+  assert.equal(await legacyExplorer.locator(".file-entry").filter({ hasText: "Legacy.txt" }).count(), 1, "legacy relative-path data must migrate into the virtual root");
+  await legacyPage.close();
+
+  for (const path of ["README.md", "architecture/ARCHITECTURE.md", "docs/INSTALLATION.md", "docs/SECURITY.md", "docs/TEST_PLAN.md", "native/chatgpt-cpp/README.md"]) {
+    const response = await page.request.get(base + "/" + path);
+    assert.equal(response.status(), 200, "published documentation route must resolve: " + path);
+  }
 
   assert.deepEqual(errors, [], "generated Pages site must not emit uncaught page errors");
   console.log("PASS: Pages landing route, desktop launch, Explorer CRUD, Notepad persistence, Terminal allowlist, Calculator, sandboxed preview, workspace export/import/reset, and runtime errors");
