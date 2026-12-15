@@ -8,7 +8,8 @@
     "build:pages": "node scripts/build-pages.mjs",
     "check:pages": "node scripts/check-pages.mjs",
     "serve": "python -m http.server 8000",
-    "test:browser": "node scripts/cursor-browser-check.mjs"
+    "test:browser": "node scripts/cursor-browser-check.mjs",
+    "test:pages": "node scripts/pages-browser-check.mjs"
   },
   "devDependencies": {
     "playwright": "^1.56.1"
