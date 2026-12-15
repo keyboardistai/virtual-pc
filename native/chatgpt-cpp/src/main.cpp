@@ -87,7 +87,7 @@ void UpdateAddress() {
 void ResizeWebView() {
     if(!g_controller||!g_hwnd) return;
     RECT r{}; GetClientRect(g_hwnd,&r);
-    RECT bounds{kSidebar,kToolbar,std::max(kSidebar+1,r.right),std::max(kToolbar+1,r.bottom)};
+    RECT bounds{kSidebar,kToolbar,std::max<LONG>(kSidebar+1,r.right),std::max<LONG>(kToolbar+1,r.bottom)};
     g_controller->put_Bounds(bounds);
 }
 LRESULT CALLBACK AddressProc(HWND h,UINT m,WPARAM w,LPARAM l) {
