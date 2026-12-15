@@ -1,8 +1,16 @@
 # Test plan
 
-## Smoke tests
+## Automated CI checks
 
-1. Load index.html with no console syntax errors.
+- `node scripts/check.mjs`: embedded desktop and command-center JavaScript syntax plus key security/feature contracts.
+- `node scripts/cursor-browser-check.mjs`: Chromium pointer drag, lost-capture cleanup, keyboard movement, viewport/taskbar bounds, resize cancellation, mobile input, and accessibility label.
+- `node scripts/build-pages.mjs` and `node scripts/check-pages.mjs`: clean Pages artifact generation and required-file/link assertions.
+- GitHub Actions lint validates workflow syntax and permissions.
+- Windows workflow restores and builds Release x64 and verifies the native executable artifact.
+
+## Manual browser smoke tests
+
+1. Open the command center and launch the browser desktop.
 2. Confirm desktop icons, launcher, taskbar and clock render.
 3. Open each app; open an already-running app and verify its window is restored.
 4. Drag a window; minimize, restore, maximize and close it.
@@ -15,6 +23,16 @@
 11. Settings: export, reset, import and verify file content.
 12. Import malformed JSON and confirm a visible error with no app crash.
 13. Test narrow viewport and keyboard focus outlines.
+14. On the deployed Pages site, verify the command-center landing page, `desktop.html`, native build instructions, and documentation links.
+
+## Native runtime acceptance — not covered by compile CI
+
+On a Windows 10/11 x64 machine with WebView2 Evergreen Runtime:
+- Launch the Release executable and verify first render of `https://chatgpt.com/`.
+- Verify sign-in is performed only by the official website and persists after restart.
+- Verify Back, Forward, Reload, address navigation, New Chat, resize, close and relaunch.
+- Verify missing-runtime/network errors are visible and shutdown does not hang.
+- Confirm the browser desktop and native WebView2 profile remain independent.
 
 ## Regression/security checks
 
@@ -23,8 +41,11 @@
 - Terminal rm requires confirmation and affects only virtual files.
 - Calculator never invokes eval or Function.
 - Preview iframe lacks allow-same-origin and allow-top-navigation.
-- No requests are made to external services by the baseline frontend.
+- No external service requests are made by the baseline browser frontend.
+- Pages artifact contains only intended static UI and documentation files, not source build outputs or secrets.
 
-## Automation backlog
+## Known coverage gaps
 
-Add Playwright tests for core app flows, axe accessibility checks, and a CI job that runs HTML/JS static validation. Current repository baseline does not claim those browser tests have passed.
+- Full desktop application workflows are still a manual acceptance suite; cursor interactions are automated.
+- Physical touch hardware and non-Chromium browser engines have not been manually validated.
+- Native interactive runtime acceptance requires a real Windows desktop session and is not claimed by CI compile success.
