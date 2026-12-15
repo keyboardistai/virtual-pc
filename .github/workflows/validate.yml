@@ -17,7 +17,9 @@ jobs:
       - name: Validate embedded application
         run: node scripts/check.mjs
       - name: Check JavaScript tooling syntax
-        run: node --check scripts/check.mjs && node --check scripts/cursor-browser-check.mjs
+        run: node --check scripts/check.mjs && node --check scripts/cursor-browser-check.mjs && node --check scripts/build-pages.mjs && node --check scripts/check-pages.mjs
+      - name: Build and validate GitHub Pages artifact
+        run: npm run build:pages && npm run check:pages
       - name: Install browser test dependency
         run: npm install --no-audit --no-fund
       - name: Install Chromium for browser acceptance
