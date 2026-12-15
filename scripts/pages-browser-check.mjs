@@ -33,6 +33,9 @@ try {
   await page.locator("#launch-desktop").click();
   await page.waitForURL("**/desktop.html");
   assert.equal(await page.locator("#desktop").count(), 1);
+  const initialExplorer = page.locator(".window").filter({ hasText: "File Explorer" }).last();
+  assert.equal(await initialExplorer.locator(".file-entry").filter({ hasText: "Documents" }).count(), 1, "seed Documents folder must be visible");
+  assert.equal(await initialExplorer.locator(".file-entry").filter({ hasText: "Projects" }).count(), 1, "seed Projects folder must be visible");
 
   const openApp = async name => {
     await page.locator(".desktop-icon").filter({ hasText: name }).dblclick();
@@ -66,6 +69,8 @@ try {
   await renamed.click({ button: "right" });
   await renamed.waitFor({ state: "detached" });
   page.off("dialog", answerDelete);
+  await explorer.locator("[data-up]").click();
+  assert.equal(await explorer.locator(".file-entry").filter({ hasText: "Documents" }).count(), 1, "Explorer should return to the virtual root");
 
   // Notepad: save and prove persistence across a reload on the deployed origin.
   let notepad = await openApp("Notepad");
@@ -124,10 +129,12 @@ try {
     buffer: Buffer.from(JSON.stringify({ version: 1, files: { "Imported/Restored.txt": "import round trip" } })),
   });
   await page.locator("#notice").filter({ hasText: "Workspace imported" }).waitFor();
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("virtual-pc-fs-v1")).files["/Imported/Restored.txt"]), "import round trip", "relative imported paths must be normalized into the virtual root");
 
   page.once("dialog", async d => { assert.equal(d.type(), "confirm"); await d.accept(); });
   await settings.locator("[data-reset]").click();
   await page.locator("#notice").filter({ hasText: "Workspace reset" }).waitFor();
+  assert.ok(await page.evaluate(() => JSON.parse(localStorage.getItem("virtual-pc-fs-v1")).files["/Documents/Welcome.txt"]?.startsWith("Welcome to Virtual PC.")), "reset should restore normalized seed files");
 
   assert.deepEqual(errors, [], "generated Pages site must not emit uncaught page errors");
   console.log("PASS: Pages landing route, desktop launch, Explorer CRUD, Notepad persistence, Terminal allowlist, Calculator, sandboxed preview, workspace export/import/reset, and runtime errors");
