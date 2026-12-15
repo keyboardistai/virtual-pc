@@ -103,11 +103,13 @@ try {
   assert.ok((await output.textContent()).includes("escape"), "path traversal must normalize inside the virtual root");
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("virtual-pc-fs-v1")).files["/escape/.virtual-folder"]), "", "traversal-like paths must not create keys outside the virtual root");
   await run("touch remove-me.txt");
-  const removeConfirmation = page.waitForEvent("dialog");
+  const removeConfirmation = page.waitForEvent("dialog").then(async dialog => {
+    assert.equal(dialog.type(), "confirm", "rm must require confirmation");
+    await dialog.accept();
+    return dialog.type();
+  });
   await run("rm remove-me.txt");
-  const removeDialog = await removeConfirmation;
-  assert.equal(removeDialog.type(), "confirm", "rm must require confirmation");
-  await removeDialog.accept();
+  assert.equal(await removeConfirmation, "confirm");
   await run("ls");
   assert.equal(await page.evaluate(() => Object.prototype.hasOwnProperty.call(JSON.parse(localStorage.getItem("virtual-pc-fs-v1")).files, "/remove-me.txt")), false, "confirmed rm should remove only the virtual file");
 
