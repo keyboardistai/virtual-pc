@@ -6,13 +6,15 @@ A coordinated project with three separately testable deliverables:
 2. **ChatGPT.cpp** — optional native Windows C++17 application hosting the official ChatGPT website through WebView2.
 3. **Command Center** — a lightweight browser dashboard linking the two deliverables and reporting only capabilities it can actually observe.
 
-## Live site
+## GitHub Pages
 
-The GitHub Pages landing page is the Command Center. The browser desktop is published separately at `/desktop.html`. The deployment workflow builds a clean `_site/` artifact and publishes it from `main`. No custom domain is configured.
+The repository includes an Actions-based Pages deployment. Before the first deployment, a repository administrator must enable GitHub Pages once: open **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions**, and save. The deployment workflow cannot perform this one-time administrative setup with the repository-scoped Actions token.
+
+After Pages is enabled, pushes to main build and deploy the Command Center as the landing page; the browser desktop is published separately at /desktop.html. The workflow creates a clean _site/ artifact. No custom domain is configured. Until the first successful deployment run, the public site URL is not considered live or verified.
 
 ## Start here
 
-Open [Command Center](command-center.html) in a repository checkout, or [Virtual PC Desktop](index.html) directly. For local development, serve the repository with `python -m http.server 8000` and visit `http://localhost:8000/command-center.html`.
+Open [Command Center](command-center.html) in a repository checkout, or [Virtual PC Desktop](index.html) directly. For local development, serve the repository with python -m http.server 8000 and visit http://localhost:8000/command-center.html.
 
 ## Virtual PC Desktop
 
@@ -34,9 +36,9 @@ The browser version cannot boot Windows, execute native applications, access hos
 
 ## Checks and evidence
 
-- `npm run check` — static JavaScript and application contract checks.
-- `npm run test:browser` — Playwright cursor interaction acceptance.
-- `npm run build:pages && npm run check:pages` — reproducible static deployment build and output checks.
+- npm run check — static JavaScript and application contract checks.
+- npm run test:browser — Playwright cursor interaction acceptance.
+- npm run build:pages and npm run check:pages — reproducible static deployment build and output checks.
 - Windows Actions workflow — native Release x64 compilation and executable artifact verification.
 
 A successful native CI build proves compilation and artifact production only. It does not establish interactive runtime acceptance, sign-in, WebView2 installation on a particular machine, or end-to-end native/browser integration.
