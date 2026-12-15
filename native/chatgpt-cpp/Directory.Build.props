@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- NuGet's native C++ target moniker fallback prevents an empty target-framework set during .vcxproj asset resolution. -->
+    <_NuGetTargetFallbackMoniker>$(_NuGetTargetFallbackMoniker);native,Version=v0.0</_NuGetTargetFallbackMoniker>
+  </PropertyGroup>
+</Project>
