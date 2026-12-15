@@ -97,7 +97,33 @@ try {
   await note.fill("mobile input remains interactive");
   assert.equal(await note.inputValue(), "mobile input remains interactive", "cursor must not intercept app input");
 
-  console.log("PASS: drag, lost-capture cleanup, keyboard, exact bounds, resize cancellation, mobile app input, hint placement, and accessibility");
+  // Regression: an existing zero-byte file must remain renameable.
+  const explorerWindow = page.locator(".window").filter({ hasText: "File Explorer" });
+  // The cursor test minimized Explorer and resized the viewport; restore it before exercising file operations.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.locator(".task-item").filter({ hasText: "File Explorer" }).click();
+  await explorerWindow.waitFor({ state: "visible" });
+  page.once("dialog", async dialog => {
+    assert.equal(dialog.type(), "prompt");
+    await dialog.accept("Empty.txt");
+  });
+  await explorerWindow.locator("[data-new-file]").click();
+  const emptyFile = explorerWindow.locator(".file-entry").filter({ hasText: "Empty.txt" });
+  assert.equal(await emptyFile.count(), 1, "new empty file should appear in Explorer");
+
+  const renameAnswers = ["rename", "Renamed-empty.txt"];
+  const answerRenamePrompts = async dialog => {
+    assert.equal(dialog.type(), "prompt");
+    await dialog.accept(renameAnswers.shift());
+  };
+  page.on("dialog", answerRenamePrompts);
+  await emptyFile.click({ button: "right" });
+  await page.locator(".file-entry").filter({ hasText: "Renamed-empty.txt" }).waitFor();
+  page.off("dialog", answerRenamePrompts);
+  assert.equal(await explorerWindow.locator(".file-entry").filter({ hasText: "Renamed-empty.txt" }).count(), 1,
+    "renaming a zero-byte file should succeed");
+
+  console.log("PASS: drag, lost-capture cleanup, keyboard, exact bounds, resize cancellation, mobile app input and empty-file rename, hint placement, and accessibility");
 } finally {
   await browser.close();
   await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
