@@ -15,19 +15,23 @@ export function prepareToolArguments(tool, supplied, confirmed) {
   return requiresConfirmation(tool) ? { ...supplied, confirm: true } : supplied;
 }
 
-// cmd.exe is required to launch npm's .cmd shims on Windows. Because cmd.exe
-// interprets metacharacters, only allow simple executable/argument tokens when
-// using its shell. This preserves argument boundaries for the supported CLI
-// flags and rejects shell syntax rather than attempting unsafe escaping.
+// cmd.exe is required to launch npm's .cmd shims on Windows. Quote each
+// validated token so executable paths containing spaces remain usable.
 export function createSpawnOptions(command, args, platform = process.platform) {
   if (platform !== "win32") {
     return { stdio: ["pipe", "pipe", "pipe"], windowsHide: true, shell: false };
   }
-  const safeToken = /^[A-Za-z0-9_.:\\/\-]+$/;
+  const safeToken = /^[A-Za-z0-9_.:\\/ -]+$/;
   if (!safeToken.test(command) || args.some(arg => !safeToken.test(arg))) {
-    throw new Error("Windows command and arguments must be simple tokens without spaces or shell metacharacters.");
+    throw new Error("Windows command and arguments must not contain quotes or shell metacharacters.");
   }
   return { stdio: ["pipe", "pipe", "pipe"], windowsHide: true, shell: true };
+}
+
+export function createSpawnInvocation(command, args, platform = process.platform) {
+  const options = createSpawnOptions(command, args, platform);
+  if (platform !== "win32") return { command, args, options };
+  return { command: `"${command}"`, args: args.map(arg => `"${arg}"`), options };
 }
 
 export function parseJsonRpcMessage(line) {
@@ -63,7 +67,8 @@ export function parseJsonRpcMessage(line) {
 
 class StdioMcpClient {
   constructor(command, args) {
-    this.child = spawn(command, args, createSpawnOptions(command, args));
+    const invocation = createSpawnInvocation(command, args);
+    this.child = spawn(invocation.command, invocation.args, invocation.options);
     this.nextId = 1;
     this.pending = new Map();
     this.buffer = "";
