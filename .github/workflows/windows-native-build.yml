@@ -23,6 +23,14 @@ jobs:
         working-directory: native/chatgpt-cpp
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test MCP Desktop Tools client
+        working-directory: native/chatgpt-cpp/mcp-desktop-tools
+        run: |
+          npm test
+          node --check src/cli.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
