@@ -15,35 +15,65 @@ export function prepareToolArguments(tool, supplied, confirmed) {
   return requiresConfirmation(tool) ? { ...supplied, confirm: true } : supplied;
 }
 
-function parseArgs(argv) {
-  const command = argv[0] || "help";
-  const rest = argv.slice(1);
-  if (command === "list") return { command };
-  if (command === "call") {
-    const name = rest[0];
-    if (!name) throw new Error("Usage: node src/cli.mjs call <tool-name> '<json-object>' [--confirm]");
-    const confirm = rest.includes("--confirm");
-    const json = rest.filter((v, i) => i > 0 && v !== "--confirm").join(" ") || "{}";
-    let args;
-    try { args = JSON.parse(json); } catch { throw new Error("Tool arguments are not valid JSON."); }
-    if (!args || typeof args !== "object" || Array.isArray(args)) throw new Error("Tool arguments must be a JSON object.");
-    return { command, name, args, confirm };
+// cmd.exe is required to launch npm's .cmd shims on Windows. Because cmd.exe
+// interprets metacharacters, only allow simple executable/argument tokens when
+// using its shell. This preserves argument boundaries for the supported CLI
+// flags and rejects shell syntax rather than attempting unsafe escaping.
+export function createSpawnOptions(command, args, platform = process.platform) {
+  if (platform !== "win32") {
+    return { stdio: ["pipe", "pipe", "pipe"], windowsHide: true, shell: false };
   }
-  return { command: "help" };
+  const safeToken = /^[A-Za-z0-9_.:\\/\-]+$/;
+  if (!safeToken.test(command) || args.some(arg => !safeToken.test(arg))) {
+    throw new Error("Windows command and arguments must be simple tokens without spaces or shell metacharacters.");
+  }
+  return { stdio: ["pipe", "pipe", "pipe"], windowsHide: true, shell: true };
+}
+
+export function parseJsonRpcMessage(line) {
+  let message;
+  try { message = JSON.parse(line); } catch {
+    throw new Error("Nuphus MCP returned a non-JSON stdout line.");
+  }
+  if (!message || typeof message !== "object" || Array.isArray(message)) {
+    throw new Error("Nuphus MCP returned a malformed JSON-RPC message.");
+  }
+  if (message.jsonrpc !== "2.0") {
+    throw new Error("Nuphus MCP returned a message without JSON-RPC 2.0 version.");
+  }
+  if (message.id === undefined) {
+    if (typeof message.method !== "string" || !message.method) {
+      throw new Error("Nuphus MCP returned a malformed JSON-RPC notification.");
+    }
+    return message;
+  }
+  if (!(typeof message.id === "string" || Number.isSafeInteger(message.id))) {
+    throw new Error("Nuphus MCP returned an invalid JSON-RPC response id.");
+  }
+  const hasResult = Object.hasOwn(message, "result");
+  const hasError = Object.hasOwn(message, "error");
+  if (hasResult === hasError) {
+    throw new Error("Nuphus MCP returned a response with exactly one of result or error required.");
+  }
+  if (hasError && (!message.error || typeof message.error !== "object" || Array.isArray(message.error) || !Number.isInteger(message.error.code) || typeof message.error.message !== "string")) {
+    throw new Error("Nuphus MCP returned a malformed JSON-RPC error object.");
+  }
+  return message;
 }
 
 class StdioMcpClient {
   constructor(command, args) {
-    this.child = spawn(command, args, { stdio: ["pipe", "pipe", "pipe"], windowsHide: true, shell: false });
+    this.child = spawn(command, args, createSpawnOptions(command, args));
     this.nextId = 1;
     this.pending = new Map();
     this.buffer = "";
     this.stderr = "";
+    this.failed = false;
     this.child.stdout.setEncoding("utf8");
     this.child.stdout.on("data", chunk => this.onData(chunk));
     this.child.stderr.setEncoding("utf8");
     this.child.stderr.on("data", chunk => { this.stderr = (this.stderr + chunk).slice(-8000); });
-    this.child.on("error", error => this.rejectAll(error));
+    this.child.on("error", error => this.fail(error));
     this.child.on("exit", (code, signal) => this.rejectAll(new Error("Nuphus MCP exited (code=" + code + ", signal=" + signal + "). " + this.stderr)));
   }
 
@@ -55,15 +85,15 @@ class StdioMcpClient {
       this.buffer = this.buffer.slice(newline + 1);
       if (!line) continue;
       let message;
-      try { message = JSON.parse(line); } catch {
-        this.rejectAll(new Error("Nuphus MCP returned a non-JSON stdout line."));
-        continue;
+      try { message = parseJsonRpcMessage(line); } catch (error) {
+        this.fail(error);
+        return;
       }
       if (message.id !== undefined && this.pending.has(message.id)) {
         const pending = this.pending.get(message.id);
         this.pending.delete(message.id);
         clearTimeout(pending.timer);
-        if (message.error) pending.reject(new Error(message.error.message || "MCP request failed."));
+        if (Object.hasOwn(message, "error")) pending.reject(new Error(message.error.message || "MCP request failed."));
         else pending.resolve(message.result);
       }
     }
@@ -117,6 +147,30 @@ class StdioMcpClient {
     }
     this.pending.clear();
   }
+
+  fail(error) {
+    if (this.failed) return;
+    this.failed = true;
+    this.rejectAll(error);
+    if (!this.child.killed) this.child.kill();
+  }
+}
+
+export function parseArgs(argv) {
+  const command = argv[0] || "help";
+  const rest = argv.slice(1);
+  if (command === "list") return { command };
+  if (command === "call") {
+    const name = rest[0];
+    if (!name) throw new Error("Usage: node src/cli.mjs call <tool-name> '<json-object>' [--confirm]");
+    const confirm = rest.includes("--confirm");
+    const json = rest.filter((v, i) => i > 0 && v !== "--confirm").join(" ") || "{}";
+    let args;
+    try { args = JSON.parse(json); } catch { throw new Error("Tool arguments are not valid JSON."); }
+    if (!args || typeof args !== "object" || Array.isArray(args)) throw new Error("Tool arguments must be a JSON object.");
+    return { command, name, args, confirm };
+  }
+  return { command: "help" };
 }
 
 export async function run(argv = process.argv.slice(2), env = process.env) {
