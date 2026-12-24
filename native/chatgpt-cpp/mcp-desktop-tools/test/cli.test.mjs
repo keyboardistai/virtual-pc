@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { run, createSpawnOptions, parseJsonRpcMessage, prepareToolArguments, requiresConfirmation } from "../src/cli.mjs";
+import { run, createSpawnOptions, createSpawnInvocation, parseJsonRpcMessage, prepareToolArguments, requiresConfirmation } from "../src/cli.mjs";
 
 test("read-only annotation is the only no-confirmation path", () => {
   assert.equal(requiresConfirmation({ annotations: { readOnlyHint: true } }), false);
@@ -32,11 +32,14 @@ test("tool arguments must be an object", () => {
   assert.throws(() => prepareToolArguments(tool, [], false), /JSON object/);
 });
 
-test("Windows .cmd launch enables shell only for validated tokens", () => {
+test("Windows .cmd launch quotes paths with spaces and rejects shell syntax", () => {
   assert.equal(createSpawnOptions("nuphus-mcp", ["--confirm-write"], "win32").shell, true);
   assert.equal(createSpawnOptions("nuphus-mcp", ["--confirm-write"], "linux").shell, false);
-  assert.throws(() => createSpawnOptions("nuphus-mcp", ["--confirm-write & whoami"], "win32"), /simple tokens/);
-  assert.throws(() => createSpawnOptions("nuphus mcp", [], "win32"), /simple tokens/);
+  const invocation = createSpawnInvocation("C:\\Program Files\\nodejs\\node.exe", ["C:\\Temp\\mcp fake\\server.mjs"], "win32");
+  assert.equal(invocation.command, '"C:\\Program Files\\nodejs\\node.exe"');
+  assert.deepEqual(invocation.args, ['"C:\\Temp\\mcp fake\\server.mjs"']);
+  assert.throws(() => createSpawnInvocation("nuphus-mcp", ["--confirm-write & whoami"], "win32"), /shell metacharacters/);
+  assert.throws(() => createSpawnInvocation('bad"command', [], "win32"), /shell metacharacters/);
 });
 
 test("JSON-RPC parser rejects null, malformed envelopes, and ambiguous responses", () => {
