@@ -28,6 +28,10 @@ Published site: [Command Center](https://keyboardistai.github.io/virtual-pc/) ·
 
 The native application is an independent Windows executable. See [native build and runtime instructions](native/chatgpt-cpp/README.md). It requires Windows 10/11 x64, Visual Studio 2022 C++ tooling, the Windows SDK, NuGet restore access, and Microsoft Edge WebView2 Evergreen Runtime.
 
+## MCP Desktop Tools
+
+The native toolchain includes a local Node.js MCP client for the Nuphus desktop/browser automation server. See [MCP Desktop Tools](native/chatgpt-cpp/mcp-desktop-tools/README.md). It launches Nuphus over stdio, discovers the server's actual tool catalog, and requires explicit operator confirmation for every tool not explicitly annotated read-only. The client is a developer/operator bridge; it is not yet embedded in the ChatGPT.cpp WebView2 window.
+
 ## Integration boundaries
 
 The browser desktop, command center, and native application are separate runtimes. Browser JavaScript cannot launch or inspect the native Windows process, read its WebView2 profile, or claim native telemetry. Browser localStorage and the native WebView2 profile are independent. The command center does not fabricate native availability or process state.
